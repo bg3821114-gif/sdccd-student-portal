@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student Portal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;color:#303b43;background:white}
+.sidebar{position:fixed;left:0;top:0;width:84px;height:100vh;background:#263f4c;color:white;text-align:center;z-index:10;overflow:auto}
+.brand{height:158px;padding-top:7px}
+.logo{height:55px;width:55px;margin:auto;border-radius:50%;border:3px solid white;background:conic-gradient(#d94b61,#f0b84b,#4a9c9c,#3675a5,#a64d8b,#d94b61)}
+.brand-name{font-size:19px;margin-top:3px}
+.profile{font-size:12px;margin-top:8px}
+.profile-icon{height:35px;width:35px;border-radius:50%;border:2px solid white;margin:auto;background:#9aaab1;font-size:24px}
+.navbtn{width:100%;min-height:67px;padding:8px 2px;border:0;background:transparent;color:white;font-size:12px;cursor:pointer}
+.navbtn span{display:block;font-size:25px;margin-bottom:4px}
+.navbtn:hover,.navbtn.active{background:white;color:#347da8}
+.main{margin-left:84px}
+.topbar{height:84px;border-bottom:1px solid #e4e4e4;margin:0 48px;display:flex;align-items:center;justify-content:space-between}
+.topbar h1{font-size:36px;font-weight:600;margin:0}
+.view-button{padding:10px 13px;background:#f7f7f7;border:1px solid #d5d5d5;border-radius:4px}
+.more{font-size:24px}
+.page{display:none;padding:24px 48px}
+.page.active{display:block}
+.courses{display:grid;grid-template-columns:repeat(auto-fill,263px);gap:34px}
+.course{width:263px;border:1px solid #ddd;border-radius:5px;overflow:hidden;box-shadow:0 2px 5px #0002;cursor:pointer}
+.cover{height:145px;display:flex;align-items:center;justify-content:center;color:white;text-align:center;font-size:23px;font-weight:bold;text-shadow:0 2px 4px #333;background:linear-gradient(135deg,#496f70,#a5b8a1)}
+.cover.health{background:linear-gradient(135deg,#397a91,#8fb8b6)}
+.cover.chicana{background:linear-gradient(135deg,#59366d,#b16c9d)}
+.cover.nutrition{background:linear-gradient(135deg,#79954c,#c2a45c)}
+.course-info{padding:14px 19px}
+.course-info h3{font-size:14px;color:#344b59;margin:0 0 8px}
+.course-info p{font-size:13px;color:#777;margin:5px 0}
+.card-icons{display:flex;gap:32px;margin-top:15px;color:#68747a;font-size:20px}
+.drawer{position:fixed;top:0;bottom:0;left:84px;width:480px;max-width:calc(100vw - 84px);background:white;z-index:30;box-shadow:3px 0 12px #0002;display:none;overflow-y:auto}
+.drawer.open{display:block}
+.drawer-head{height:92px;padding:24px 30px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+.drawer-head h2{font-size:29px;margin:0;font-weight:600}
+.close{width:42px;height:42px;border:2px solid #4a83a8;border-radius:9px;background:white;color:#333;font-size:23px;cursor:pointer}
+.drawer-content{padding:22px 30px}
+.drawer-link{display:block;padding:16px 0;color:#367da6;text-decoration:none;border-bottom:1px solid #eee;font-size:17px;cursor:pointer}
+.drawer-link small{display:block;color:#777;margin-top:5px;font-size:13px}
+.drawer-note{font-size:16px;line-height:1.7;color:#4b555b;margin-top:28px}
+.course-header{border-bottom:1px solid #ddd;padding:10px 0 20px}
+.course-header h2{color:#31566d}
+.summary{display:flex;flex-wrap:wrap;gap:15px;margin-top:20px}
+.summary-card{border:1px solid #ddd;padding:15px;min-width:160px}
+.summary-card strong{display:block;font-size:23px;margin-top:8px;color:#287b50}
+.table-wrap{overflow-x:auto}
+table{width:100%;min-width:760px;border-collapse:collapse;font-size:13px}
+th,td{padding:13px 12px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#f5f6f7}
+.assignment-name{color:#28749a;font-weight:bold}
+.status{color:#287443;background:#e6f3e9;padding:5px 8px;border-radius:4px}
+.back{margin:5px 0 20px;padding:9px 14px;border:1px solid #bbb;background:white;cursor:pointer}
+
+/* CALENDAR */
+.calendar-layout{display:grid;grid-template-columns:minmax(500px,1fr) 230px;gap:25px}
+.calendar-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.calendar-toolbar button{padding:8px 12px;border:1px solid #ddd;background:#fff;border-radius:4px;cursor:pointer}
+.calendar-toolbar .selected{background:#31566d;color:white}
+.month-label{font-size:20px;font-weight:600;margin:0 12px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid #ddd;border-left:1px solid #ddd}
+.weekday{padding:12px 4px;text-align:center;font-size:12px;font-weight:bold;border-right:1px solid #ddd;border-bottom:1px solid #ddd;background:#fafafa}
+.day{height:125px;border-right:1px solid #ddd;border-bottom:1px solid #ddd;padding:6px 5px;min-width:0;overflow:hidden}
+.day-number{font-size:12px;margin-bottom:5px}
+.day.other{color:#aaa;background:#fafafa}
+.day.today .day-number{background:#397ba2;color:white;border-radius:50%;padding:4px 6px}
+.event{font-size:10px;line-height:1.3;padding:4px;margin:3px 0;background:#e7eff5;border:1px solid #c7d8e5;border-radius:3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer}
+.calendar-side{border-left:1px solid #eee;padding-left:16px}
+.mini-title{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.mini-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:12px;text-align:center;font-size:11px}
+.mini-grid span{padding:5px 1px}
+.mini-grid .chosen{background:#397ba2;color:white;border-radius:50%}
+.side-section{margin-top:28px;font-size:13px}
+.side-section h4{font-size:12px;color:#555}
+.legend{margin:12px 0}
+.dot{display:inline-block;width:9px;height:9px;margin-right:8px;background:#397ba2}
+.dot.dark{background:#304650}
+.agenda-item{padding:14px;border-bottom:1px solid #ddd}
+.agenda-item b{color:#367da6}
+.schedule-item{padding:15px;border-bottom:1px solid #ddd}
+@media(max-width:850px){
+ .topbar{margin:0 18px}.page{padding:20px 18px}
+ .calendar-layout{grid-template-columns:1fr}
+ .calendar-side{display:none}
+ .day{height:95px}
+ .topbar h1{font-size:25px}
+}
+</style>
+</head>
+
+<body>
+
+<nav class="sidebar">
+ <div class="brand">
+  <div class="logo"></div>
+  <div class="brand-name">SDCCD</div>
+  <div class="profile"><div class="profile-icon">●</div>Cuenta</div>
+ </div>
+ <button class="navbtn active" onclick="showPage('dashboard',this)"><span>◉</span>Panel de<br>control</button>
+ <button class="navbtn" onclick="openDrawer('courses',this)"><span>▤</span>Cursos</button>
+ <button class="navbtn" onclick="showPage('calendar',this)"><span>▦</span>Calendario</button>
+ <button class="navbtn" onclick="showPage('inbox',this)"><span>▣</span>Bandeja de<br>entrada</button>
+ <button class="navbtn" onclick="openDrawer('history',this)"><span>◷</span>Historial</button>
+ <button class="navbtn" onclick="showPage('inbox',this)"><span>☏</span>Pronto</button>
+ <button class="navbtn" onclick="showPage('classes',this)"><span>▣</span>Estudio</button>
+ <button class="navbtn" onclick="showPage('grades',this)"><span>◩</span>Calificaciones</button>
+ <button class="navbtn" onclick="showPage('inbox',this)"><span>◻</span>Ayuda</button>
+</nav>
+
+<div class="main">
+ <header class="topbar">
+  <h1 id="pageTitle">Panel de control</h1>
+  <div><button class="view-button">Cambiar a la nueva vista del panel de control</button> <span class="more">⋮</span></div>
+ </header>
+
+ <section id="dashboard" class="page active">
+  <div class="courses" id="courseCards"></div>
+ </section>
+
+ <section id="classes" class="page">
+  <h2>Mis cursos</h2><div id="classList"></div>
+ </section>
+
+ <section id="grades" class="page">
+  <h2>Calificaciones</h2>
+  <div class="table-wrap"><table>
+   <thead><tr><th>Curso</th><th>Código</th><th>Actividades</th><th>Calificación actual</th></tr></thead>
+   <tbody id="gradeSummary"></tbody>
+  </table></div>
+ </section>
+
+ <section id="calendar" class="page">
+  <div class="calendar-toolbar">
+   <button onclick="goToday()">Hoy</button>
+   <button onclick="changeMonth(-1)">‹</button>
+   <button onclick="changeMonth(1)">›</button>
+   <span class="month-label" id="monthLabel"></span>
+   <span style="flex:1"></span>
+   <button id="weekBtn" onclick="setView('week')">Semana</button>
+   <button id="monthBtn" class="selected" onclick="setView('month')">Mes</button>
+   <button id="agendaBtn" onclick="setView('agenda')">Agenda</button>
+  </div>
+  <div class="calendar-layout">
+   <div id="calendarMain"></div>
+   <aside class="calendar-side">
+    <div class="mini-title"><b id="miniMonth"></b><span>‹　›</span></div>
+    <div class="mini-grid" id="miniCalendar"></div>
+    <div class="side-section">
+     <h4>▾ CALENDARIOS</h4>
+     <div class="legend"><span class="dot"></span>Elizabeth Gallegos</div>
+     <div class="legend"><span class="dot dark"></span>DS-CurrentPromise</div>
+    </div>
+    <div class="side-section"><h4>▸ SIN FECHA</h4></div>
+    <div class="side-section" style="color:#397ba2">▧ Canal de calendario</div>
+   </aside>
+  </div>
+ </section>
+
+ <section id="inbox" class="page">
+  <h2>Bandeja de entrada</h2>
+  <p>Welcome to your Student Portal!</p>
+  <p>You have no new messages.</p>
+ </section>
+
+ <section id="classroom" class="page">
+  <button class="back" onclick="showPage('dashboard')">← Back to Dashboard</button>
+  <div class="course-header">
+   <h2 id="classTitle"></h2>
+   <p id="classCode"></p>
+   <p>Fall 2026</p>
+   <div class="summary">
+    <div class="summary-card">Calificación actual<strong id="classAverage"></strong></div>
+    <div class="summary-card">Total de actividades<strong id="activityCount"></strong></div>
+    <div class="summary-card">Actividades entregadas<strong id="submittedCount"></strong></div>
+   </div>
+  </div>
+  <h2>Assignments and Grades</h2>
+  <div class="table-wrap"><table>
+   <thead><tr><th>Assignment</th><th>Due Date</th><th>Submitted Date</th><th>Status</th><th>Score</th><th>Percentage</th></tr></thead>
+   <tbody id="assignmentTable"></tbody>
+  </table></div>
+ </section>
+</div>
+
+<!-- PANEL LATERAL -->
+<div class="drawer" id="drawer">
+ <div class="drawer-head">
+  <h2 id="drawerTitle">Courses</h2>
+  <button class="close" onclick="closeDrawer()">×</button>
+ </div>
+ <div class="drawer-content" id="drawerContent"></div>
+</div>
+
+<script>
+const courses={
+ perg:{title:"Personal Growth",code:"PERG 120",count:60,target:93,cover:"",topics:["Personal Reflection","Learning Journal","Weekly Discussion","Goal Setting Activity","Chapter Review","Class Participation","Personal Development Essay","Reading Assignment","Self Assessment","Final Project"]},
+ health:{title:"Public Health",code:"PH 101",count:43,target:85,cover:"health",topics:["Introduction to Public Health","Community Health Discussion","Health Research","Public Health Reading","Chapter Quiz","Health Promotion Activity","Community Assessment","Written Reflection","Research Project"]},
+ chicana:{title:"Chicana Studies",code:"CHIC 170",count:30,target:95,cover:"chicana",topics:["Chicana History","Cultural Identity Reflection","Weekly Discussion","Historical Reading","Community Research","Critical Analysis","Chicana Movement Essay","Class Participation","Final Project"]},
+ nutrition:{title:"Nutrition",code:"NUTR 001",count:20,target:87,cover:"nutrition",topics:["Introduction to Nutrition","Food Groups Activity","Nutrition Journal","Chapter Quiz","Healthy Eating Discussion","Dietary Guidelines","Food Label Analysis","Nutrition Reading","Written Reflection","Final Project"]}
+};
+
+function fmt(d){return d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})}
+function makeAssignments(c){
+ let offsets=[],arr=[];
+ let max=Math.max(1,Math.min(4,Math.floor((100-c.target)/2)));
+ for(let i=0;i<Math.floor(c.count/2);i++){let d=i%max+1;offsets.push(d,-d)}
+ if(c.count%2)offsets.push(0);
+ for(let i=0;i<c.count;i++){
+  let due=new Date(2026,7,31+i*2),submitted=new Date(due);
+  submitted.setDate(due.getDate()-i%3);
+  let score=c.target+offsets[i];
+  arr.push({name:c.topics[i%c.topics.length]+" "+String(i+1).padStart(2,"0"),due,submitted,status:"Submitted",earned:score});
+ }
+ return arr;
+}
+Object.values(courses).forEach(c=>c.assignments=makeAssignments(c));
+function average(c){return c.assignments.reduce((s,a)=>s+a.earned,0)/c.count}
+
+function showPage(id,btn){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ closeDrawer();
+ document.querySelectorAll(".navbtn").forEach(b=>b.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ const names={dashboard:"Panel de control",classes:"Cursos",grades:"Calificaciones",calendar:"Calendario",inbox:"Bandeja de entrada",classroom:"Course Home"};
+ document.getElementById("pageTitle").textContent=names[id]||id;
+}
+function openDrawer(which,btn){
+ document.querySelectorAll(".navbtn").forEach(b=>b.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ const drawer=document.getElementById("drawer");
+ drawer.classList.add("open");
+ const title=document.getElementById("drawerTitle");
+ const content=document.getElementById("drawerContent");
+ if(which==="courses"){
+  title.textContent="Courses";
+  content.innerHTML='<a class="drawer-link">All Courses</a>';
+  Object.keys(courses).forEach(k=>{
+   let c=courses[k];
+   content.innerHTML+=`<a class="drawer-link" onclick="openClass('${k}')">${c.title}<small>Fall 2026 · ${c.code}</small></a>`;
+  });
+  content.innerHTML+='<p class="drawer-note">Welcome to your courses! To customize the list of courses, select the courses you want to display.</p>';
+ }else{
+  title.textContent="Recent History";
+  content.innerHTML="";
+  const records=[
+   ["Course Grades","FALL 2026 - CHIC 170"],
+   ["Course Home","FALL 2026 - CHIC 170"],
+   ["Course Grades","FALL 2026 - PERG 120"],
+   ["Course Home","FALL 2026 - PERG 120"],
+   ["Course Announcements","FALL 2026 - CHIC 170"],
+   ["Course Grades","FALL 2026 - PH 101"],
+   ["Course Home","FALL 2026 - NUTR 001"]
+  ];
+  records.forEach((r,i)=>{
+   content.innerHTML+=`<a class="drawer-link" onclick="openHistoryItem('${r[1]}')">▧　${r[0]}<small>${r[1]}<br>${i<2?"12 minutes ago":i<5?"2 days ago":"3 days ago"}</small></a>`;
+  });
+ }
+}
+function openHistoryItem(label){
+ let key=Object.keys(courses).find(k=>label.includes(courses[k].code));
+ if(key)openClass(key);
+}
+function closeDrawer(){document.getElementById("drawer").classList.remove("open")}
+
+function createCards(){
+ let el=document.getElementById("courseCards");
+ Object.keys(courses).forEach(k=>{
+  let c=courses[k];
+  el.innerHTML+=`<div class="course" onclick="openClass('${k}')">
+   <div class="cover ${c.cover}">${c.title}</div>
+   <div class="course-info"><h3>${c.title}</h3><p>${c.code}</p><p>Fall 2026</p>
+   <div class="card-icons"><span>⚑</span><span>▤</span><span>▧</span></div></div></div>`;
+ });
+}
+function createClassList(){
+ let el=document.getElementById("classList");
+ Object.keys(courses).forEach(k=>{let c=courses[k];el.innerHTML+=`<p><a href="#" onclick="openClass('${k}');return false">${c.title} — ${c.code}</a></p>`});
+}
+function createGradeSummary(){
+ let el=document.getElementById("gradeSummary");
+ Object.values(courses).forEach(c=>el.innerHTML+=`<tr><td>${c.title}</td><td>${c.code}</td><td>${c.count}</td><td>${average(c).toFixed(0)}%</td></tr>`);
+}
+function openClass(k){
+ let c=courses[k];
+ document.getElementById("classTitle").textContent=c.title;
+ document.getElementById("classCode").textContent=c.code;
+ document.getElementById("classAverage").textContent=average(c).toFixed(0)+"%";
+ document.getElementById("activityCount").textContent=c.count;
+ document.getElementById("submittedCount").textContent=c.count;
+ document.getElementById("assignmentTable").innerHTML=c.assignments.map(a=>`<tr><td class="assignment-name">${a.name}</td><td>${fmt(a.due)}</td><td>${fmt(a.submitted)}</td><td><span class="status">Submitted</span></td><td>${a.earned} / 100</td><td>${a.earned}%</td></tr>`).join("");
+ showPage("classroom");
+}
+
+// CALENDAR
+let shown=new Date(2026,11,1),calendarView="month";
+function changeMonth(n){shown=new Date(shown.getFullYear(),shown.getMonth()+n,1);renderCalendar()}
+function goToday(){shown=new Date(2026,11,30);renderCalendar()}
+function setView(v){calendarView=v;renderCalendar()}
+function eventsFor(date){
+ let events=[];
+ Object.values(courses).forEach(c=>c.assignments.forEach(a=>{
+  if(a.due.getFullYear()===date.getFullYear()&&a.due.getMonth()===date.getMonth()&&a.due.getDate()===date.getDate())events.push({name:a.name,course:c.title});
+ }));
+ return events;
+}
+function renderCalendar(){
+ let year=shown.getFullYear(),month=shown.getMonth();
+ let label=shown.toLocaleDateString("en-US",{month:"long",year:"numeric"});
+ document.getElementById("monthLabel").textContent=label;
+ document.getElementById("miniMonth").textContent=label;
+ document.getElementById("monthBtn").classList.toggle("selected",calendarView==="month");
+ document.getElementById("weekBtn").classList.toggle("selected",calendarView==="week");
+ document.getElementById("agendaBtn").classList.toggle("selected",calendarView==="agenda");
+ let main=document.getElementById("calendarMain");
+ if(calendarView==="agenda"){
+  let days=[];
+  for(let d=1;d<=new Date(year,month+1,0).getDate();d++){
+   let date=new Date(year,month,d),ev=eventsFor(date);
+   if(ev.length)days.push({date,ev});
+  }
+  main.innerHTML=days.length?days.map(x=>`<div class="agenda-item"><b>${fmt(x.date)}</b>${x.ev.map(e=>`<p>▧ ${e.name} — ${e.course}</p>`).join("")}</div>`).join(""):"No upcoming assignments this month.";
+ }else{
+  let start=calendarView==="week"?new Date(year,month,Math.min(30,shown.getDate())):new Date(year,month,1);
+  if(calendarView==="week")start.setDate(start.getDate()-start.getDay());
+  let first=calendarView==="week"?start:new Date(year,month,1-start.getDay());
+  let count=calendarView==="week"?7:42;
+  let html='<div class="calendar-grid">';
+  ["DOM","LUN","MAR","MIÉRCOLES","JUE","VIE","SÁB"].forEach(d=>html+=`<div class="weekday">${d}</div>`);
+  for(let i=0;i<count;i++){
+   let date=new Date(first);date.setDate(first.getDate()+i);
+   let ev=eventsFor(date);
+   html+=`<div class="day ${date.getMonth()!==month?"other":""} ${date.getFullYear()===2026&&date.getMonth()===11&&date.getDate()===30?"today":""}"><div class="day-number">${date.getDate()}</div>${ev.slice(0,3).map(e=>`<div class="event" title="${e.name}">${e.name}</div>`).join("")}${ev.length>3?`<small>+${ev.length-3} más</small>`:""}</div>`;
+  }
+  html+="</div>";main.innerHTML=html;
+ }
+ let mini="<span>D</span><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span>";
+ let offset=new Date(year,month,1).getDay(),total=new Date(year,month+1,0).getDate();
+ for(let i=0;i<offset;i++)mini+="<span></span>";
+ for(let d=1;d<=total;d++)mini+=`<span class="${year===2026&&month===11&&d===30?"chosen":""}">${d}</span>`;
+ document.getElementById("miniCalendar").innerHTML=mini;
+}
+createCards();createClassList();createGradeSummary();renderCalendar();
+</script>
+</body>
+</html>
